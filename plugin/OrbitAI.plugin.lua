@@ -78,11 +78,24 @@ local function button(parent, value, size, position, color)
 		AutoButtonColor = false,
 	}, parent)
 	corner(b, 9)
+	local scale = make("UIScale", {Scale = 1}, b)
+	local hoverTween = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local pressTween = TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local bounceTween = TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+
 	b.MouseEnter:Connect(function()
-		TweenService:Create(b, TweenInfo.new(0.12), {BackgroundColor3 = C.hover}):Play()
+		TweenService:Create(b, hoverTween, {BackgroundColor3 = C.hover}):Play()
+		TweenService:Create(scale, hoverTween, {Scale = 1.035}):Play()
 	end)
 	b.MouseLeave:Connect(function()
-		TweenService:Create(b, TweenInfo.new(0.12), {BackgroundColor3 = color or C.panel2}):Play()
+		TweenService:Create(b, hoverTween, {BackgroundColor3 = color or C.panel2}):Play()
+		TweenService:Create(scale, bounceTween, {Scale = 1}):Play()
+	end)
+	b.MouseButton1Down:Connect(function()
+		TweenService:Create(scale, pressTween, {Scale = 0.94}):Play()
+	end)
+	b.MouseButton1Up:Connect(function()
+		TweenService:Create(scale, bounceTween, {Scale = 1.045}):Play()
 	end)
 	return b
 end
@@ -297,6 +310,13 @@ make("UIGradient", {
 }, glow)
 local glowStroke = stroke(glow, C.purple, 0.45)
 glowStroke.Thickness = 1.4
+local glowScale = make("UIScale", {Scale = 1}, glow)
+local glowPulse = TweenService:Create(
+	glowScale,
+	TweenInfo.new(1.35, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+	{Scale = 1.09}
+)
+glowPulse:Play()
 local glowLetter = label(glow, "O", 32, Color3.new(1, 1, 1), Enum.Font.GothamBold)
 glowLetter.Size = UDim2.fromScale(1, 1)
 glowLetter.TextXAlignment = Enum.TextXAlignment.Center
@@ -405,6 +425,12 @@ local function addMessage(bodyText, isUser)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		LayoutOrder = messageCount,
 	}, messages)
+	local messageScale = make("UIScale", {Scale = 0.96}, group)
+	TweenService:Create(
+		messageScale,
+		TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{Scale = 1}
+	):Play()
 
 	local identity = make("Frame", {
 		Size = UDim2.fromOffset(25, 25),
