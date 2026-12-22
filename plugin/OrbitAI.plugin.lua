@@ -1,27 +1,33 @@
 -- ORBIT AI | Roblox Studio Plugin
--- Polished UI-only milestone. Backend integration comes later.
+-- Immersive UI milestone. AI/backend integration is intentionally not included yet.
+
+local TweenService = game:GetService("TweenService")
 
 local toolbar = plugin:CreateToolbar("ORBIT AI")
-local openButton = toolbar:CreateButton("OpenOrbitAI", "Open ORBIT AI assistant", "")
+local openButton = toolbar:CreateButton("OpenOrbitAI", "Open ORBIT AI", "")
 openButton.ClickableWhenViewportHidden = true
 
-local widgetInfo = DockWidgetPluginGuiInfo.new(Enum.InitialDockState.Right, true, false, 480, 700, 360, 460)
+local widgetInfo = DockWidgetPluginGuiInfo.new(
+	Enum.InitialDockState.Right, true, false, 560, 760, 420, 520
+)
 local widget = plugin:CreateDockWidgetPluginGui("ORBIT_AI_Main", widgetInfo)
 widget.Title = "ORBIT AI"
 
 local C = {
-	bg = Color3.fromRGB(24, 24, 27),
-	side = Color3.fromRGB(29, 29, 33),
-	panel = Color3.fromRGB(38, 38, 43),
-	panelHover = Color3.fromRGB(48, 48, 54),
-	line = Color3.fromRGB(57, 57, 64),
-	text = Color3.fromRGB(241, 240, 245),
-	muted = Color3.fromRGB(153, 153, 164),
-	subtle = Color3.fromRGB(112, 112, 123),
-	accent = Color3.fromRGB(184, 163, 255),
-	accentDark = Color3.fromRGB(111, 87, 177),
-	user = Color3.fromRGB(52, 46, 67),
-	green = Color3.fromRGB(104, 190, 139),
+	bg = Color3.fromRGB(15, 16, 21),
+	side = Color3.fromRGB(19, 20, 27),
+	panel = Color3.fromRGB(25, 27, 36),
+	panel2 = Color3.fromRGB(31, 33, 44),
+	hover = Color3.fromRGB(39, 41, 54),
+	line = Color3.fromRGB(48, 50, 64),
+	text = Color3.fromRGB(241, 242, 250),
+	muted = Color3.fromRGB(157, 160, 178),
+	subtle = Color3.fromRGB(105, 109, 130),
+	purple = Color3.fromRGB(160, 130, 255),
+	purple2 = Color3.fromRGB(112, 83, 205),
+	blue = Color3.fromRGB(104, 156, 255),
+	green = Color3.fromRGB(93, 202, 150),
+	user = Color3.fromRGB(48, 42, 69),
 }
 
 local function make(className, props, parent)
@@ -33,11 +39,11 @@ local function make(className, props, parent)
 	return obj
 end
 
-local function round(parent, radius)
-	make("UICorner", {CornerRadius = UDim.new(0, radius or 9)}, parent)
+local function corner(parent, radius)
+	make("UICorner", {CornerRadius = UDim.new(0, radius or 10)}, parent)
 end
 
-local function outline(parent, color, transparency)
+local function stroke(parent, color, transparency)
 	make("UIStroke", {
 		Color = color or C.line,
 		Thickness = 1,
@@ -45,17 +51,39 @@ local function outline(parent, color, transparency)
 	}, parent)
 end
 
-local function textLabel(parent, text, size, color, font)
+local function label(parent, value, size, color, font)
 	return make("TextLabel", {
 		BackgroundTransparency = 1,
-		Text = text,
+		Text = value,
 		TextColor3 = color or C.text,
-		TextSize = size or 13,
+		TextSize = size or 12,
 		Font = font or Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
 		TextWrapped = true,
 	}, parent)
+end
+
+local function button(parent, value, size, position, color)
+	local b = make("TextButton", {
+		Size = size,
+		Position = position,
+		BackgroundColor3 = color or C.panel2,
+		Text = value,
+		TextColor3 = C.text,
+		TextSize = 12,
+		Font = Enum.Font.GothamMedium,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+	}, parent)
+	corner(b, 9)
+	b.MouseEnter:Connect(function()
+		TweenService:Create(b, TweenInfo.new(0.12), {BackgroundColor3 = C.hover}):Play()
+	end)
+	b.MouseLeave:Connect(function()
+		TweenService:Create(b, TweenInfo.new(0.12), {BackgroundColor3 = color or C.panel2}):Play()
+	end)
+	return b
 end
 
 local root = make("Frame", {
@@ -68,7 +96,7 @@ local root = make("Frame", {
 -- Sidebar
 local sidebar = make("Frame", {
 	Name = "Sidebar",
-	Size = UDim2.new(0, 154, 1, 0),
+	Size = UDim2.new(0, 174, 1, 0),
 	BackgroundColor3 = C.side,
 	BorderSizePixel = 0,
 }, root)
@@ -80,109 +108,116 @@ make("Frame", {
 	BorderSizePixel = 0,
 }, sidebar)
 
-local brandIcon = make("Frame", {
-	Position = UDim2.fromOffset(14, 15),
-	Size = UDim2.fromOffset(31, 31),
-	BackgroundColor3 = C.accentDark,
+local brand = make("Frame", {
+	Position = UDim2.fromOffset(15, 17),
+	Size = UDim2.fromOffset(34, 34),
+	BackgroundColor3 = C.purple2,
 	BorderSizePixel = 0,
 }, sidebar)
-round(brandIcon, 10)
+corner(brand, 11)
+local brandGradient = make("UIGradient", {
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, C.purple),
+		ColorSequenceKeypoint.new(1, C.purple2),
+	}),
+	Rotation = 35,
+}, brand)
+local brandLetter = label(brand, "O", 21, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+brandLetter.Size = UDim2.fromScale(1, 1)
+brandLetter.TextXAlignment = Enum.TextXAlignment.Center
 
-local orbitMark = textLabel(brandIcon, "O", 19, C.text, Enum.Font.GothamBold)
-orbitMark.Size = UDim2.fromScale(1, 1)
-orbitMark.TextXAlignment = Enum.TextXAlignment.Center
+local brandTitle = label(sidebar, "ORBIT AI", 14, C.text, Enum.Font.GothamBold)
+brandTitle.Position = UDim2.fromOffset(58, 16)
+brandTitle.Size = UDim2.new(1, -68, 0, 19)
+local brandCaption = label(sidebar, "ROBLOX STUDIO COPILOT", 8, C.subtle, Enum.Font.GothamBold)
+brandCaption.Position = UDim2.fromOffset(59, 34)
+brandCaption.Size = UDim2.new(1, -68, 0, 14)
 
-local brandName = textLabel(sidebar, "ORBIT AI", 14, C.text, Enum.Font.GothamBold)
-brandName.Position = UDim2.fromOffset(53, 14)
-brandName.Size = UDim2.new(1, -62, 0, 20)
+local newChat = button(sidebar, "+     New conversation", UDim2.new(1, -24, 0, 38), UDim2.fromOffset(12, 72), C.panel2)
+newChat.Name = "NewChat"
+newChat.TextXAlignment = Enum.TextXAlignment.Left
+make("UIPadding", {PaddingLeft = UDim.new(0, 12)}, newChat)
 
-local brandSub = textLabel(sidebar, "STUDIO ASSISTANT", 8, C.subtle, Enum.Font.GothamBold)
-brandSub.Position = UDim2.fromOffset(54, 31)
-brandSub.Size = UDim2.new(1, -62, 0, 15)
+local historyTitle = label(sidebar, "WORKSPACE", 9, C.subtle, Enum.Font.GothamBold)
+historyTitle.Position = UDim2.fromOffset(16, 126)
+historyTitle.Size = UDim2.new(1, -32, 0, 20)
 
-local newChat = make("TextButton", {
-	Name = "NewChat",
-	Position = UDim2.fromOffset(11, 65),
-	Size = UDim2.new(1, -22, 0, 37),
-	BackgroundColor3 = C.panel,
-	Text = "+    New chat",
-	TextColor3 = C.text,
-	TextSize = 12,
-	Font = Enum.Font.GothamMedium,
-	BorderSizePixel = 0,
-	AutoButtonColor = true,
-}, sidebar)
-round(newChat, 8)
-outline(newChat)
-
-local recentLabel = textLabel(sidebar, "YOUR CHATS", 9, C.subtle, Enum.Font.GothamBold)
-recentLabel.Position = UDim2.fromOffset(15, 119)
-recentLabel.Size = UDim2.new(1, -30, 0, 19)
-
-local history = make("Frame", {
+local history = make("ScrollingFrame", {
 	Name = "History",
+	Position = UDim2.fromOffset(10, 151),
+	Size = UDim2.new(1, -20, 1, -222),
 	BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(9, 143),
-	Size = UDim2.new(1, -18, 1, -202),
+	BorderSizePixel = 0,
+	ScrollBarThickness = 3,
+	ScrollBarImageColor3 = C.line,
+	CanvasSize = UDim2.fromOffset(0, 0),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, sidebar)
+make("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, history)
 
-make("UIListLayout", {
-	Padding = UDim.new(0, 4),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, history)
-
-local sideBottom = make("Frame", {
-	Position = UDim2.new(0, 10, 1, -48),
-	Size = UDim2.new(1, -20, 0, 35),
+local sidebarFooter = make("Frame", {
+	Position = UDim2.new(0, 11, 1, -58),
+	Size = UDim2.new(1, -22, 0, 46),
 	BackgroundColor3 = C.panel,
 	BorderSizePixel = 0,
 }, sidebar)
-round(sideBottom, 8)
-
-local sideStatusDot = make("Frame", {
-	Position = UDim2.fromOffset(10, 13),
-	Size = UDim2.fromOffset(8, 8),
-	BackgroundColor3 = C.green,
+corner(sidebarFooter, 10)
+stroke(sidebarFooter, C.line)
+local avatar = make("Frame", {
+	Position = UDim2.fromOffset(9, 8),
+	Size = UDim2.fromOffset(29, 29),
+	BackgroundColor3 = C.user,
 	BorderSizePixel = 0,
-}, sideBottom)
-round(sideStatusDot, 8)
+}, sidebarFooter)
+corner(avatar, 9)
+local avatarText = label(avatar, "O", 14, C.purple, Enum.Font.GothamBold)
+avatarText.Size = UDim2.fromScale(1, 1)
+avatarText.TextXAlignment = Enum.TextXAlignment.Center
+local profileName = label(sidebarFooter, "ORBIT workspace", 10, C.text, Enum.Font.GothamMedium)
+profileName.Position = UDim2.fromOffset(46, 7)
+profileName.Size = UDim2.new(1, -54, 0, 16)
+local profileStatus = label(sidebarFooter, "UI preview • not connected", 8, C.subtle)
+profileStatus.Position = UDim2.fromOffset(46, 23)
+profileStatus.Size = UDim2.new(1, -54, 0, 13)
 
-local sideStatus = textLabel(sideBottom, "UI preview mode", 9, C.muted)
-sideStatus.Position = UDim2.fromOffset(25, 0)
-sideStatus.Size = UDim2.new(1, -31, 1, 0)
-
--- Main workspace
+-- Main area
 local main = make("Frame", {
 	Name = "Main",
-	Position = UDim2.new(0, 154, 0, 0),
-	Size = UDim2.new(1, -154, 1, 0),
+	Position = UDim2.new(0, 174, 0, 0),
+	Size = UDim2.new(1, -174, 1, 0),
 	BackgroundColor3 = C.bg,
 	BorderSizePixel = 0,
 }, root)
 
 local topbar = make("Frame", {
-	Size = UDim2.new(1, 0, 0, 52),
+	Size = UDim2.new(1, 0, 0, 58),
 	BackgroundColor3 = C.bg,
 	BorderSizePixel = 0,
 }, main)
 
-local conversationTitle = textLabel(topbar, "New conversation", 13, C.text, Enum.Font.GothamMedium)
-conversationTitle.Position = UDim2.fromOffset(18, 0)
-conversationTitle.Size = UDim2.new(1, -130, 1, 0)
+local title = label(topbar, "New conversation", 13, C.text, Enum.Font.GothamSemibold)
+title.Position = UDim2.fromOffset(20, 0)
+title.Size = UDim2.new(1, -155, 1, 0)
 
-local modePill = make("Frame", {
+local statusPill = make("Frame", {
 	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -14, 0.5, 0),
-	Size = UDim2.fromOffset(88, 24),
+	Position = UDim2.new(1, -16, 0.5, 0),
+	Size = UDim2.fromOffset(104, 25),
 	BackgroundColor3 = C.panel,
 	BorderSizePixel = 0,
 }, topbar)
-round(modePill, 12)
-outline(modePill, C.line)
-
-local modeText = textLabel(modePill, "PREVIEW", 8, C.accent, Enum.Font.GothamBold)
-modeText.Size = UDim2.fromScale(1, 1)
-modeText.TextXAlignment = Enum.TextXAlignment.Center
+corner(statusPill, 13)
+stroke(statusPill, C.line)
+local statusDot = make("Frame", {
+	Position = UDim2.fromOffset(10, 9),
+	Size = UDim2.fromOffset(7, 7),
+	BackgroundColor3 = C.green,
+	BorderSizePixel = 0,
+}, statusPill)
+corner(statusDot, 5)
+local statusText = label(statusPill, "PREVIEW MODE", 8, C.muted, Enum.Font.GothamBold)
+statusText.Position = UDim2.fromOffset(23, 0)
+statusText.Size = UDim2.new(1, -27, 1, 0)
 
 make("Frame", {
 	Position = UDim2.new(0, 0, 1, -1),
@@ -193,8 +228,8 @@ make("Frame", {
 
 local messages = make("ScrollingFrame", {
 	Name = "Messages",
-	Position = UDim2.fromOffset(0, 53),
-	Size = UDim2.new(1, 0, 1, -158),
+	Position = UDim2.fromOffset(0, 59),
+	Size = UDim2.new(1, 0, 1, -171),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 4,
@@ -202,81 +237,89 @@ local messages = make("ScrollingFrame", {
 	CanvasSize = UDim2.fromOffset(0, 0),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, main)
-
 make("UIPadding", {
-	PaddingLeft = UDim.new(0, 18),
-	PaddingRight = UDim.new(0, 18),
-	PaddingTop = UDim.new(0, 18),
-	PaddingBottom = UDim.new(0, 18),
+	PaddingLeft = UDim.new(0, 22),
+	PaddingRight = UDim.new(0, 22),
+	PaddingTop = UDim.new(0, 22),
+	PaddingBottom = UDim.new(0, 20),
 }, messages)
+make("UIListLayout", {Padding = UDim.new(0, 16), SortOrder = Enum.SortOrder.LayoutOrder}, messages)
 
-make("UIListLayout", {
-	Padding = UDim.new(0, 14),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, messages)
-
--- Welcome screen
+-- Welcome panel
 local welcome = make("Frame", {
 	Name = "Welcome",
 	BackgroundTransparency = 1,
-	Size = UDim2.new(1, 0, 0, 250),
+	Size = UDim2.new(1, 0, 0, 300),
 	LayoutOrder = 0,
 }, messages)
 
-local welcomeIcon = make("Frame", {
-	Position = UDim2.new(0.5, -23, 0, 23),
-	Size = UDim2.fromOffset(46, 46),
-	BackgroundColor3 = C.panel,
+local glow = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 19),
+	Size = UDim2.fromOffset(64, 64),
+	BackgroundColor3 = C.purple2,
+	BackgroundTransparency = 0.2,
 	BorderSizePixel = 0,
 }, welcome)
-round(welcomeIcon, 15)
-outline(welcomeIcon, C.line)
+corner(glow, 20)
+make("UIGradient", {
+	Color = ColorSequence.new(C.purple, C.blue),
+	Rotation = 45,
+}, glow)
+local glowStroke = stroke(glow, C.purple, 0.45)
+glowStroke.Thickness = 1.4
+local glowLetter = label(glow, "O", 32, Color3.new(1, 1, 1), Enum.Font.GothamBold)
+glowLetter.Size = UDim2.fromScale(1, 1)
+glowLetter.TextXAlignment = Enum.TextXAlignment.Center
 
-local welcomeO = textLabel(welcomeIcon, "O", 25, C.accent, Enum.Font.GothamBold)
-welcomeO.Size = UDim2.fromScale(1, 1)
-welcomeO.TextXAlignment = Enum.TextXAlignment.Center
-
-local welcomeTitle = textLabel(welcome, "What are we building?", 21, C.text, Enum.Font.GothamMedium)
-welcomeTitle.Position = UDim2.fromOffset(0, 81)
-welcomeTitle.Size = UDim2.new(1, 0, 0, 35)
+local welcomeTitle = label(welcome, "Build something brilliant.", 20, C.text, Enum.Font.GothamSemibold)
+welcomeTitle.Position = UDim2.fromOffset(0, 99)
+welcomeTitle.Size = UDim2.new(1, 0, 0, 34)
 welcomeTitle.TextXAlignment = Enum.TextXAlignment.Center
 
-local welcomeDescription = textLabel(welcome, "Your creative workspace for Roblox Studio.", 11, C.muted)
-welcomeDescription.Position = UDim2.fromOffset(0, 116)
-welcomeDescription.Size = UDim2.new(1, 0, 0, 24)
-welcomeDescription.TextXAlignment = Enum.TextXAlignment.Center
+local welcomeDesc = label(welcome, "Your Roblox Studio workspace, powered by ideas.", 10, C.muted)
+welcomeDesc.Position = UDim2.fromOffset(0, 132)
+welcomeDesc.Size = UDim2.new(1, 0, 0, 23)
+welcomeDesc.TextXAlignment = Enum.TextXAlignment.Center
 
-local suggestionArea = make("Frame", {
+local suggestionGrid = make("Frame", {
 	BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(0, 157),
-	Size = UDim2.new(1, 0, 0, 76),
+	Position = UDim2.fromOffset(0, 180),
+	Size = UDim2.new(1, 0, 0, 104),
 }, welcome)
-
 make("UIGridLayout", {
-	CellPadding = UDim2.fromOffset(8, 8),
-	CellSize = UDim2.new(0.5, -4, 0, 32),
+	CellPadding = UDim2.fromOffset(9, 9),
+	CellSize = UDim2.new(0.5, -5, 0, 46),
 	SortOrder = Enum.SortOrder.LayoutOrder,
-}, suggestionArea)
+}, suggestionGrid)
 
 -- Composer
-local composer = make("Frame", {
-	Name = "Composer",
+local composerShell = make("Frame", {
+	Name = "ComposerShell",
 	AnchorPoint = Vector2.new(0, 1),
-	Position = UDim2.new(0, 14, 1, -14),
-	Size = UDim2.new(1, -28, 0, 91),
+	Position = UDim2.new(0, 16, 1, -15),
+	Size = UDim2.new(1, -32, 0, 96),
 	BackgroundColor3 = C.panel,
 	BorderSizePixel = 0,
 }, main)
-round(composer, 12)
-outline(composer, C.line)
+corner(composerShell, 14)
+stroke(composerShell, C.line)
+
+local composerAccent = make("Frame", {
+	Position = UDim2.fromOffset(15, 0),
+	Size = UDim2.new(1, -30, 0, 2),
+	BackgroundColor3 = C.purple,
+	BorderSizePixel = 0,
+}, composerShell)
+corner(composerAccent, 2)
 
 local input = make("TextBox", {
 	Name = "MessageInput",
-	Position = UDim2.fromOffset(13, 11),
-	Size = UDim2.new(1, -26, 0, 39),
+	Position = UDim2.fromOffset(15, 12),
+	Size = UDim2.new(1, -30, 0, 43),
 	BackgroundTransparency = 1,
 	Text = "",
-	PlaceholderText = "Ask ORBIT anything about your game...",
+	PlaceholderText = "Message ORBIT...  Ask about Luau, UI, debugging",
 	PlaceholderColor3 = C.subtle,
 	TextColor3 = C.text,
 	TextSize = 12,
@@ -286,160 +329,136 @@ local input = make("TextBox", {
 	TextWrapped = true,
 	ClearTextOnFocus = false,
 	MultiLine = true,
-}, composer)
+}, composerShell)
 
-local composerHint = textLabel(composer, "Enter a message to preview the chat layout", 9, C.subtle)
-composerHint.Position = UDim2.fromOffset(13, 61)
-composerHint.Size = UDim2.new(1, -110, 0, 17)
+local composerNote = label(composerShell, "ORBIT can make mistakes. Review code before using it.", 8, C.subtle)
+composerNote.Position = UDim2.fromOffset(15, 68)
+composerNote.Size = UDim2.new(1, -115, 0, 15)
 
-local sendButton = make("TextButton", {
-	Name = "Send",
-	AnchorPoint = Vector2.new(1, 1),
-	Position = UDim2.new(1, -9, 1, -8),
-	Size = UDim2.fromOffset(67, 30),
-	BackgroundColor3 = C.accentDark,
-	Text = "Send  >",
-	TextColor3 = C.text,
-	TextSize = 11,
-	Font = Enum.Font.GothamBold,
-	BorderSizePixel = 0,
-	AutoButtonColor = true,
-}, composer)
-round(sendButton, 8)
+local send = button(composerShell, "↑", UDim2.fromOffset(34, 30), UDim2.new(1, -45, 1, -9), C.purple2)
+send.Name = "Send"
+send.AnchorPoint = Vector2.new(0, 0)
+send.TextSize = 18
+send.Font = Enum.Font.GothamBold
 
-local messageIndex = 0
-local historyIndex = 0
+local messageCount = 0
+local historyCount = 0
 
-local function scrollToBottom()
+local function scrollBottom()
 	task.defer(function()
-		local maxY = math.max(0, messages.AbsoluteCanvasSize.Y - messages.AbsoluteWindowSize.Y)
-		messages.CanvasPosition = Vector2.new(0, maxY)
+		local y = math.max(0, messages.AbsoluteCanvasSize.Y - messages.AbsoluteWindowSize.Y)
+		messages.CanvasPosition = Vector2.new(0, y)
 	end)
 end
 
-local function addMessage(bodyText, fromUser)
-	messageIndex = messageIndex + 1
+local function addHistory(textValue)
+	historyCount = historyCount + 1
+	local item = button(history, "◦   " .. textValue, UDim2.new(1, 0, 0, 31), UDim2.new(), C.side)
+	item.Name = "HistoryItem"
+	item.LayoutOrder = historyCount
+	item.TextColor3 = C.muted
+	item.TextSize = 10
+	item.TextXAlignment = Enum.TextXAlignment.Left
+	make("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 6)}, item)
+end
 
+local function addMessage(bodyText, isUser)
+	messageCount = messageCount + 1
 	local group = make("Frame", {
-		Name = fromUser and "UserMessage" or "AssistantMessage",
+		Name = isUser and "UserMessage" or "OrbitMessage",
 		BackgroundTransparency = 1,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		LayoutOrder = messageIndex,
+		LayoutOrder = messageCount,
 	}, messages)
 
-	local role = textLabel(group, fromUser and "YOU" or "ORBIT", 8, fromUser and C.accent or C.muted, Enum.Font.GothamBold)
-	role.Size = UDim2.new(1, 0, 0, 15)
+	local identity = make("Frame", {
+		Size = UDim2.fromOffset(25, 25),
+		BackgroundColor3 = isUser and C.user or C.panel2,
+		BorderSizePixel = 0,
+	}, group)
+	corner(identity, 8)
+	local identityText = label(identity, isUser and "Y" or "O", 11, isUser and C.purple or C.blue, Enum.Font.GothamBold)
+	identityText.Size = UDim2.fromScale(1, 1)
+	identityText.TextXAlignment = Enum.TextXAlignment.Center
+
+	local role = label(group, isUser and "YOU" or "ORBIT", 9, isUser and C.purple or C.muted, Enum.Font.GothamBold)
+	role.Position = UDim2.fromOffset(34, 0)
+	role.Size = UDim2.new(1, -34, 0, 25)
 
 	local bubble = make("Frame", {
-		Position = UDim2.fromOffset(0, 19),
-		BackgroundColor3 = fromUser and C.user or C.panel,
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 0),
+		Position = UDim2.fromOffset(34, 31),
+		Size = UDim2.new(1, -34, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = isUser and C.user or C.panel,
+		BorderSizePixel = 0,
 	}, group)
-	round(bubble, 9)
-
+	corner(bubble, 10)
 	make("UIPadding", {
-		PaddingLeft = UDim.new(0, 12),
-		PaddingRight = UDim.new(0, 12),
-		PaddingTop = UDim.new(0, 10),
-		PaddingBottom = UDim.new(0, 10),
+		PaddingLeft = UDim.new(0, 13),
+		PaddingRight = UDim.new(0, 13),
+		PaddingTop = UDim.new(0, 11),
+		PaddingBottom = UDim.new(0, 11),
 	}, bubble)
 
-	local body = textLabel(bubble, bodyText, 12, C.text)
+	local body = label(bubble, bodyText, 11, C.text)
 	body.Size = UDim2.new(1, 0, 0, 0)
 	body.AutomaticSize = Enum.AutomaticSize.Y
 	body.TextYAlignment = Enum.TextYAlignment.Top
-
-	scrollToBottom()
+	scrollBottom()
 end
 
-local function addHistory(titleText)
-	historyIndex = historyIndex + 1
-
-	local item = make("TextButton", {
-		BackgroundColor3 = C.panel,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 30),
-		Text = titleText,
-		TextColor3 = C.muted,
-		TextSize = 10,
-		Font = Enum.Font.Gotham,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		BorderSizePixel = 0,
-		AutoButtonColor = true,
-		LayoutOrder = historyIndex,
-	}, history)
-	round(item, 6)
-	make("UIPadding", {
-		PaddingLeft = UDim.new(0, 8),
-		PaddingRight = UDim.new(0, 5),
-	}, item)
-end
-
-local function sendMessage()
-	local message = input.Text
-	if string.match(message, "^%s*$") then
-		return
-	end
-
-	if welcome.Visible then
-		welcome.Visible = false
-		addHistory(string.sub(message, 1, 25))
-		conversationTitle.Text = string.sub(message, 1, 36)
-	end
-
-	addMessage(message, true)
-	input.Text = ""
-	addMessage("This is the ORBIT AI interface preview. The chat layout is working; AI responses will be connected in a later milestone.", false)
-end
-
-local function startNewChat()
+local function clearConversation()
 	for _, child in ipairs(messages:GetChildren()) do
 		if child.Name ~= "UIPadding" and child.Name ~= "UIListLayout" then
 			child:Destroy()
 		end
 	end
-	messageIndex = 0
+	messageCount = 0
 	welcome.Visible = true
-	conversationTitle.Text = "New conversation"
+	title.Text = "New conversation"
 	input.Text = ""
 end
 
-local function addSuggestion(caption, promptText)
-	local button = make("TextButton", {
-		BackgroundColor3 = C.panel,
-		Text = caption,
-		TextColor3 = C.muted,
-		TextSize = 10,
-		Font = Enum.Font.GothamMedium,
-		TextWrapped = true,
-		BorderSizePixel = 0,
-		AutoButtonColor = true,
-	}, suggestionArea)
-	round(button, 8)
-	outline(button, C.line)
-	button.MouseButton1Click:Connect(function()
-		input.Text = promptText
+local function sendMessage()
+	local value = input.Text
+	if string.match(value, "^%s*$") then
+		return
+	end
+	if welcome.Visible then
+		welcome.Visible = false
+		title.Text = string.sub(value, 1, 34)
+		addHistory(string.sub(value, 1, 23))
+	end
+	addMessage(value, true)
+	input.Text = ""
+	addMessage("This is the ORBIT interface preview. The chat UI is ready for the next milestone: connecting the secure AI backend.", false)
+end
+
+local function addSuggestion(caption, prompt)
+	local b = button(suggestionGrid, caption .. "   ›", UDim2.new(1, 0, 1, 0), UDim2.new(), C.panel)
+	b.TextSize = 10
+	b.TextXAlignment = Enum.TextXAlignment.Left
+	make("UIPadding", {PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 7)}, b)
+	stroke(b, C.line)
+	b.MouseButton1Click:Connect(function()
+		input.Text = prompt
 		input:CaptureFocus()
 	end)
 end
 
-addSuggestion("Write a Luau script", "Help me write a Luau script for my Roblox game.")
-addSuggestion("Fix a script error", "Help me debug this Roblox Studio script error.")
-addSuggestion("Design a game UI", "Help me design a polished Roblox game UI.")
-addSuggestion("Explain my code", "Explain this Luau script step by step.")
+addSuggestion("Create a Luau script", "Help me create a Luau script for my Roblox game.")
+addSuggestion("Debug an error", "Help me debug this Roblox Studio error.")
+addSuggestion("Design a game interface", "Help me design an immersive Roblox game interface.")
+addSuggestion("Explain my code", "Explain this Luau code clearly, step by step.")
 
-sendButton.MouseButton1Click:Connect(sendMessage)
+send.MouseButton1Click:Connect(sendMessage)
 input.FocusLost:Connect(function(enterPressed)
 	if enterPressed then
 		sendMessage()
 	end
 end)
-newChat.MouseButton1Click:Connect(startNewChat)
-
+newChat.MouseButton1Click:Connect(clearConversation)
 openButton.Click:Connect(function()
 	widget.Enabled = not widget.Enabled
 end)
