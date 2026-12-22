@@ -489,7 +489,7 @@ addSuggestion("Explain my code", "Explain this Luau code clearly, step by step."
 attachSelection.MouseButton1Click:Connect(function()
 	local selected = Selection:Get()
 	if #selected == 0 then
-		input.Text = input.Text .. (input.Text == "" and "" or "\\n") .. "No instances are currently selected."
+		input.Text = input.Text .. (input.Text == "" and "" or "\n") .. "No instances are currently selected."
 		input:CaptureFocus()
 		return
 	end
@@ -500,8 +500,8 @@ attachSelection.MouseButton1Click:Connect(function()
 		end
 		table.insert(names, instance:GetFullName())
 	end
-	local context = "[Studio selection]\\n" .. table.concat(names, "\\n")
-	input.Text = input.Text .. (input.Text == "" and "" or "\\n\\n") .. context
+	local context = "[Studio selection]\n" .. table.concat(names, "\n")
+	input.Text = input.Text .. (input.Text == "" and "" or "\n\n") .. context
 	input:CaptureFocus()
 end)
 
