@@ -8,8 +8,9 @@ local toolbar = plugin:CreateToolbar("ORBIT AI")
 local openButton = toolbar:CreateButton("OpenOrbitAI", "Open ORBIT AI", "")
 openButton.ClickableWhenViewportHidden = true
 
+-- Compact default dimensions are intended for Rustudio on Android.
 local widgetInfo = DockWidgetPluginGuiInfo.new(
-	Enum.InitialDockState.Right, true, false, 560, 760, 420, 520
+	Enum.InitialDockState.Float, true, false, 390, 700, 320, 420
 )
 local widget = plugin:CreateDockWidgetPluginGui("ORBIT_AI_Main", widgetInfo)
 widget.Title = "ORBIT AI"
@@ -210,7 +211,7 @@ local topbar = make("Frame", {
 }, main)
 
 local title = label(topbar, "New conversation", 13, C.text, Enum.Font.GothamSemibold)
-title.Position = UDim2.fromOffset(20, 0)
+title.Position = UDim2.fromOffset(16, 0)
 title.Size = UDim2.new(1, -155, 1, 0)
 
 local contextPill = make("Frame", {
@@ -261,6 +262,12 @@ local statusText = label(statusPill, "PREVIEW MODE", 8, C.muted, Enum.Font.Gotha
 statusText.Position = UDim2.fromOffset(23, 0)
 statusText.Size = UDim2.new(1, -27, 1, 0)
 
+local compactNewChat = button(topbar, "+ New", UDim2.fromOffset(76, 38), UDim2.new(1, -90, 0.5, -19), C.panel2)
+compactNewChat.Name = "CompactNewChat"
+compactNewChat.Visible = false
+compactNewChat.TextSize = 11
+stroke(compactNewChat, C.line)
+
 make("Frame", {
 	Position = UDim2.new(0, 0, 1, -1),
 	Size = UDim2.new(1, 0, 0, 1),
@@ -279,7 +286,7 @@ local messages = make("ScrollingFrame", {
 	CanvasSize = UDim2.fromOffset(0, 0),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, main)
-make("UIPadding", {
+local messagesPadding = make("UIPadding", {
 	PaddingLeft = UDim.new(0, 22),
 	PaddingRight = UDim.new(0, 22),
 	PaddingTop = UDim.new(0, 22),
@@ -395,6 +402,53 @@ send.AnchorPoint = Vector2.new(0, 0)
 send.TextSize = 18
 send.Font = Enum.Font.GothamBold
 
+-- Reflow the entire plugin for narrow Android screens.
+local function applyResponsiveLayout()
+	local width = root.AbsoluteSize.X
+	local compact = width < 560
+
+	sidebar.Visible = not compact
+	main.Position = UDim2.new(0, compact and 0 or 174, 0, 0)
+	main.Size = UDim2.new(1, compact and 0 or -174, 1, 0)
+
+	title.Position = UDim2.fromOffset(compact and 14 or 20, 0)
+	title.Size = UDim2.new(1, compact and -104 or -155, 1, 0)
+	contextPill.Visible = not compact
+	statusPill.Visible = not compact
+	compactNewChat.Visible = compact
+
+	messagesPadding.PaddingLeft = UDim.new(0, compact and 12 or 22)
+	messagesPadding.PaddingRight = UDim.new(0, compact and 12 or 22)
+	messagesPadding.PaddingTop = UDim.new(0, compact and 14 or 22)
+	messagesPadding.PaddingBottom = UDim.new(0, 16)
+	messages.Size = UDim2.new(1, 0, 1, compact and -187 or -171)
+
+	composerShell.Position = UDim2.new(0, compact and 10 or 16, 1, -12)
+	composerShell.Size = UDim2.new(1, compact and -20 or -32, 0, compact and 112 or 96)
+	input.Position = UDim2.fromOffset(14, 10)
+	input.Size = UDim2.new(1, -28, 0, 46)
+	input.TextSize = compact and 14 or 12
+
+	attachSelection.Position = UDim2.fromOffset(12, compact and 66 or 63)
+	attachSelection.Size = UDim2.fromOffset(compact and 116 or 108, compact and 34 or 25)
+	attachSelection.TextSize = compact and 10 or 9
+	composerNote.Visible = not compact
+	composerNote.Position = UDim2.fromOffset(130, 68)
+
+	if compact then
+		send.Size = UDim2.fromOffset(44, 36)
+		send.Position = UDim2.new(1, -56, 1, -8)
+		send.TextSize = 20
+	else
+		send.Size = UDim2.fromOffset(34, 30)
+		send.Position = UDim2.new(1, -45, 1, -9)
+		send.TextSize = 18
+	end
+end
+
+root:GetPropertyChangedSignal("AbsoluteSize"):Connect(applyResponsiveLayout)
+applyResponsiveLayout()
+
 local messageCount = 0
 local historyCount = 0
 
@@ -461,9 +515,15 @@ local function addMessage(bodyText, isUser)
 		PaddingBottom = UDim.new(0, 11),
 	}, bubble)
 
+	make("UIListLayout", {
+	Padding = UDim.new(0, 7),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, bubble)
+
 	local body = label(bubble, bodyText, 11, C.text)
 	body.Size = UDim2.new(1, 0, 0, 0)
 	body.AutomaticSize = Enum.AutomaticSize.Y
+	body.LayoutOrder = 1
 	body.TextYAlignment = Enum.TextYAlignment.Top
 
 	local copyField = make("TextBox", {
@@ -483,6 +543,7 @@ local function addMessage(bodyText, isUser)
 		ClearTextOnFocus = false,
 		MultiLine = true,
 	}, bubble)
+	copyField.LayoutOrder = 2
 	corner(copyField, 7)
 	stroke(copyField, C.line)
 	make("UIPadding", {
@@ -492,9 +553,9 @@ local function addMessage(bodyText, isUser)
 		PaddingBottom = UDim.new(0, 7),
 	}, copyField)
 
-	local copyButton = button(group, "Copy", UDim2.fromOffset(57, 22), UDim2.new(1, -59, 0, 1), C.panel2)
+	local copyButton = button(group, "Copy", UDim2.fromOffset(64, 30), UDim2.new(1, -66, 0, 0), C.panel2)
 	copyButton.Name = "CopyMessage"
-	copyButton.TextSize = 9
+	copyButton.TextSize = 10
 	stroke(copyButton, C.line)
 	copyButton.MouseButton1Click:Connect(function()
 		copyField.Visible = true
@@ -581,6 +642,7 @@ input.FocusLost:Connect(function(enterPressed)
 	end
 end)
 newChat.MouseButton1Click:Connect(clearConversation)
+compactNewChat.MouseButton1Click:Connect(clearConversation)
 openButton.Click:Connect(function()
 	widget.Enabled = not widget.Enabled
 end)
