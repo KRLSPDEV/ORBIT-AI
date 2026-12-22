@@ -492,7 +492,9 @@ local function applyResponsiveLayout()
 	contextPill.Visible = not compact
 	statusPill.Visible = not compact
 	compactNewChat.Visible = compact
-	compactConnect.Visible = compact
+	compactConnect.Visible = true
+	compactConnect.Position = UDim2.new(1, compact and -164 or -130, 0.5, -17)
+	contextPill.Position = UDim2.new(1, compact and -130 or -250, 0.5, 0)
 	linkOverlay.Size = UDim2.new(1, -28, 0, 350)
 
 	messagesPadding.PaddingLeft = UDim.new(0, compact and 12 or 22)
