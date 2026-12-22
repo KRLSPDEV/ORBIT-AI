@@ -444,7 +444,7 @@ local function addMessage(bodyText, isUser)
 
 	local role = label(group, isUser and "YOU" or "ORBIT", 9, isUser and C.purple or C.muted, Enum.Font.GothamBold)
 	role.Position = UDim2.fromOffset(34, 0)
-	role.Size = UDim2.new(1, -34, 0, 25)
+	role.Size = UDim2.new(1, -105, 0, 25)
 
 	local bubble = make("Frame", {
 		Position = UDim2.fromOffset(34, 31),
@@ -465,6 +465,49 @@ local function addMessage(bodyText, isUser)
 	body.Size = UDim2.new(1, 0, 0, 0)
 	body.AutomaticSize = Enum.AutomaticSize.Y
 	body.TextYAlignment = Enum.TextYAlignment.Top
+
+	local copyField = make("TextBox", {
+		Name = "CopyText",
+		Visible = false,
+		Size = UDim2.new(1, 0, 0, 66),
+		BackgroundColor3 = C.bg,
+		Text = bodyText,
+		TextColor3 = C.muted,
+		PlaceholderText = "",
+		TextSize = 10,
+		Font = Enum.Font.Code,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextWrapped = true,
+		TextEditable = false,
+		ClearTextOnFocus = false,
+		MultiLine = true,
+	}, bubble)
+	corner(copyField, 7)
+	stroke(copyField, C.line)
+	make("UIPadding", {
+		PaddingLeft = UDim.new(0, 8),
+		PaddingRight = UDim.new(0, 8),
+		PaddingTop = UDim.new(0, 7),
+		PaddingBottom = UDim.new(0, 7),
+	}, copyField)
+
+	local copyButton = button(group, "Copy", UDim2.fromOffset(57, 22), UDim2.new(1, -59, 0, 1), C.panel2)
+	copyButton.Name = "CopyMessage"
+	copyButton.TextSize = 9
+	stroke(copyButton, C.line)
+	copyButton.MouseButton1Click:Connect(function()
+		copyField.Visible = true
+		copyButton.Text = "Select"
+		copyField:CaptureFocus()
+		copyField.SelectionStart = 1
+		copyField.CursorPosition = #copyField.Text + 1
+	end)
+
+	copyField.FocusLost:Connect(function()
+		copyButton.Text = "Copy"
+	end)
+
 	scrollBottom()
 end
 
