@@ -2,6 +2,7 @@
 -- Immersive UI milestone. AI/backend integration is intentionally not included yet.
 
 local TweenService = game:GetService("TweenService")
+local Selection = game:GetService("Selection")
 
 local toolbar = plugin:CreateToolbar("ORBIT AI")
 local openButton = toolbar:CreateButton("OpenOrbitAI", "Open ORBIT AI", "")
@@ -199,6 +200,34 @@ local title = label(topbar, "New conversation", 13, C.text, Enum.Font.GothamSemi
 title.Position = UDim2.fromOffset(20, 0)
 title.Size = UDim2.new(1, -155, 1, 0)
 
+local contextPill = make("Frame", {
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -130, 0.5, 0),
+	Size = UDim2.fromOffset(112, 25),
+	BackgroundColor3 = C.panel,
+	BorderSizePixel = 0,
+}, topbar)
+corner(contextPill, 13)
+stroke(contextPill, C.line)
+local contextDot = make("Frame", {
+	Position = UDim2.fromOffset(9, 9),
+	Size = UDim2.fromOffset(7, 7),
+	BackgroundColor3 = C.blue,
+	BorderSizePixel = 0,
+}, contextPill)
+corner(contextDot, 5)
+local contextText = label(contextPill, "0 SELECTED", 8, C.muted, Enum.Font.GothamBold)
+contextText.Position = UDim2.fromOffset(21, 0)
+contextText.Size = UDim2.new(1, -24, 1, 0)
+
+local function updateSelectionCount()
+	local selected = Selection:Get()
+	local count = #selected
+	contextText.Text = tostring(count) .. (count == 1 and " SELECTED" or " SELECTED")
+end
+Selection.SelectionChanged:Connect(updateSelectionCount)
+updateSelectionCount()
+
 local statusPill = make("Frame", {
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -16, 0.5, 0),
@@ -331,9 +360,14 @@ local input = make("TextBox", {
 	MultiLine = true,
 }, composerShell)
 
-local composerNote = label(composerShell, "ORBIT can make mistakes. Review code before using it.", 8, C.subtle)
-composerNote.Position = UDim2.fromOffset(15, 68)
-composerNote.Size = UDim2.new(1, -115, 0, 15)
+local attachSelection = button(composerShell, "+  Add selection", UDim2.fromOffset(108, 25), UDim2.fromOffset(13, 63), C.panel2)
+attachSelection.Name = "AttachSelection"
+attachSelection.TextSize = 9
+stroke(attachSelection, C.line)
+
+local composerNote = label(composerShell, "Review generated code before using it.", 8, C.subtle)
+composerNote.Position = UDim2.fromOffset(130, 68)
+composerNote.Size = UDim2.new(1, -185, 0, 15)
 
 local send = button(composerShell, "↑", UDim2.fromOffset(34, 30), UDim2.new(1, -45, 1, -9), C.purple2)
 send.Name = "Send"
@@ -451,6 +485,25 @@ addSuggestion("Create a Luau script", "Help me create a Luau script for my Roblo
 addSuggestion("Debug an error", "Help me debug this Roblox Studio error.")
 addSuggestion("Design a game interface", "Help me design an immersive Roblox game interface.")
 addSuggestion("Explain my code", "Explain this Luau code clearly, step by step.")
+
+attachSelection.MouseButton1Click:Connect(function()
+	local selected = Selection:Get()
+	if #selected == 0 then
+		input.Text = input.Text .. (input.Text == "" and "" or "\\n") .. "No instances are currently selected."
+		input:CaptureFocus()
+		return
+	end
+	local names = {}
+	for index, instance in ipairs(selected) do
+		if index > 8 then
+			break
+		end
+		table.insert(names, instance:GetFullName())
+	end
+	local context = "[Studio selection]\\n" .. table.concat(names, "\\n")
+	input.Text = input.Text .. (input.Text == "" and "" or "\\n\\n") .. context
+	input:CaptureFocus()
+end)
 
 send.MouseButton1Click:Connect(sendMessage)
 input.FocusLost:Connect(function(enterPressed)
