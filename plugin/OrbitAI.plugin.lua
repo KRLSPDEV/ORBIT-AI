@@ -157,7 +157,7 @@ newChat.Name = "NewChat"
 newChat.TextXAlignment = Enum.TextXAlignment.Left
 make("UIPadding", {PaddingLeft = UDim.new(0, 12)}, newChat)
 
-local historyTitle = label(sidebar, "WORKSPACE", 9, C.subtle, Enum.Font.GothamBold)
+local historyTitle = label(sidebar, "CHATS", 9, C.subtle, Enum.Font.GothamBold)
 historyTitle.Position = UDim2.fromOffset(16, 126)
 historyTitle.Size = UDim2.new(1, -32, 0, 20)
 
@@ -214,58 +214,9 @@ local topbar = make("Frame", {
 	BorderSizePixel = 0,
 }, main)
 
-local title = label(topbar, "New conversation", 13, C.text, Enum.Font.GothamSemibold)
+local title = label(topbar, "ORBIT AI CHAT", 13, C.text, Enum.Font.GothamSemibold)
 title.Position = UDim2.fromOffset(16, 0)
 title.Size = UDim2.new(1, -155, 1, 0)
-
-local contextPill = make("Frame", {
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -130, 0.5, 0),
-	Size = UDim2.fromOffset(112, 25),
-	BackgroundColor3 = C.panel,
-	BorderSizePixel = 0,
-}, topbar)
-corner(contextPill, 13)
-stroke(contextPill, C.line)
-local contextDot = make("Frame", {
-	Position = UDim2.fromOffset(9, 9),
-	Size = UDim2.fromOffset(7, 7),
-	BackgroundColor3 = C.blue,
-	BorderSizePixel = 0,
-}, contextPill)
-corner(contextDot, 5)
-local contextText = label(contextPill, "0 SELECTED", 8, C.muted, Enum.Font.GothamBold)
-contextText.Position = UDim2.fromOffset(21, 0)
-contextText.Size = UDim2.new(1, -24, 1, 0)
-
-local function updateSelectionCount()
-	local selected = Selection:Get()
-	local count = #selected
-	contextText.Text = tostring(count) .. (count == 1 and " SELECTED" or " SELECTED")
-end
-Selection.SelectionChanged:Connect(updateSelectionCount)
-updateSelectionCount()
-
-local statusPill = make("Frame", {
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -16, 0.5, 0),
-	Size = UDim2.fromOffset(104, 25),
-	BackgroundColor3 = C.panel,
-	BorderSizePixel = 0,
-}, topbar)
-corner(statusPill, 13)
-stroke(statusPill, C.line)
-local statusDot = make("Frame", {
-	Position = UDim2.fromOffset(10, 9),
-	Size = UDim2.fromOffset(7, 7),
-	BackgroundColor3 = C.green,
-	BorderSizePixel = 0,
-}, statusPill)
-corner(statusDot, 5)
-local statusText = label(statusPill, "CHAT", 8, C.muted, Enum.Font.GothamBold)
-statusText.Position = UDim2.fromOffset(23, 0)
-statusText.Size = UDim2.new(1, -27, 1, 0)
-
 
 local compactNewChat = button(topbar, "+ New", UDim2.fromOffset(76, 38), UDim2.new(1, -90, 0.5, -19), C.panel2)
 compactNewChat.Name = "CompactNewChat"
@@ -401,10 +352,10 @@ local composerNote = label(composerShell, "Review generated code before using it
 composerNote.Position = UDim2.fromOffset(130, 68)
 composerNote.Size = UDim2.new(1, -185, 0, 15)
 
-local send = button(composerShell, "↑", UDim2.fromOffset(34, 30), UDim2.new(1, -45, 1, -9), C.purple2)
+local send = button(composerShell, "Send", UDim2.fromOffset(72, 34), UDim2.new(1, -12, 1, -10), C.purple2)
 send.Name = "Send"
-send.AnchorPoint = Vector2.new(0, 0)
-send.TextSize = 18
+send.AnchorPoint = Vector2.new(1, 1)
+send.TextSize = 11
 send.Font = Enum.Font.GothamBold
 
 -- Reflow the entire plugin for narrow Android screens.
@@ -418,10 +369,7 @@ local function applyResponsiveLayout()
 
 	title.Position = UDim2.fromOffset(compact and 14 or 20, 0)
 	title.Size = UDim2.new(1, compact and -190 or -155, 1, 0)
-	contextPill.Visible = not compact
-	statusPill.Visible = not compact
 	compactNewChat.Visible = compact
-	contextPill.Position = UDim2.new(1, compact and -130 or -250, 0.5, 0)
 
 	messagesPadding.PaddingLeft = UDim.new(0, compact and 12 or 22)
 	messagesPadding.PaddingRight = UDim.new(0, compact and 12 or 22)
@@ -442,13 +390,13 @@ local function applyResponsiveLayout()
 	composerNote.Position = UDim2.fromOffset(130, 68)
 
 	if compact then
-		send.Size = UDim2.fromOffset(44, 36)
-		send.Position = UDim2.new(1, -56, 1, -8)
-		send.TextSize = 20
+		send.Size = UDim2.fromOffset(72, 36)
+		send.Position = UDim2.new(1, -12, 1, -10)
+		send.TextSize = 12
 	else
-		send.Size = UDim2.fromOffset(34, 30)
-		send.Position = UDim2.new(1, -45, 1, -9)
-		send.TextSize = 18
+		send.Size = UDim2.fromOffset(72, 34)
+		send.Position = UDim2.new(1, -12, 1, -10)
+		send.TextSize = 11
 	end
 end
 
