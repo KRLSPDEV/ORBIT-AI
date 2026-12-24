@@ -7,7 +7,6 @@ local HttpService = game:GetService("HttpService")
 
 -- Syntra AI Backend deployment.
 local ORBIT_BACKEND_URL = "https://syntra-ai-backend.onrender.com"
-local SYNTRA_TOKEN_SECRET = "SYNTRA_BACKEND_TOKEN"
 
 local toolbar = plugin:CreateToolbar("ORBIT AI")
 local openButton = toolbar:CreateButton("OpenOrbitAI", "Open ORBIT AI", "")
@@ -196,7 +195,7 @@ avatarText.TextXAlignment = Enum.TextXAlignment.Center
 local profileName = label(sidebarFooter, "ORBIT workspace", 10, C.text, Enum.Font.GothamMedium)
 profileName.Position = UDim2.fromOffset(46, 7)
 profileName.Size = UDim2.new(1, -54, 0, 16)
-local profileStatus = label(sidebarFooter, "UI preview • not connected", 8, C.subtle)
+local profileStatus = label(sidebarFooter, "Syntra AI • chat connection", 8, C.subtle)
 profileStatus.Position = UDim2.fromOffset(46, 23)
 profileStatus.Size = UDim2.new(1, -54, 0, 13)
 
@@ -263,7 +262,7 @@ local statusDot = make("Frame", {
 	BorderSizePixel = 0,
 }, statusPill)
 corner(statusDot, 5)
-local statusText = label(statusPill, "PREVIEW MODE", 8, C.muted, Enum.Font.GothamBold)
+local statusText = label(statusPill, "SYNTRA LINK", 8, C.muted, Enum.Font.GothamBold)
 statusText.Position = UDim2.fromOffset(23, 0)
 statusText.Size = UDim2.new(1, -27, 1, 0)
 
@@ -690,9 +689,15 @@ local function sendMessage()
 	input.Text = ""
 	requestBusy = true
 	send.Text = "…"
+	local selectionNames = {}
+	for index, instance in ipairs(Selection:Get()) do
+		if index > 8 then break end
+		table.insert(selectionNames, instance:GetFullName())
+	end
 	local payload = {
-		userId = tostring(game.CreatorId),
 		message = value,
+		history = conversation,
+		selection = table.concat(selectionNames, "\n"),
 	}
 	local ok, result = pcall(function()
 		return HttpService:RequestAsync({
@@ -700,31 +705,31 @@ local function sendMessage()
 			Method = "POST",
 			Headers = {
 				["Content-Type"] = "application/json",
-				["x-syntra-token"] = HttpService:GetSecret(SYNTRA_TOKEN_SECRET),
-			}
+			},
 			Body = HttpService:JSONEncode(payload),
 		})
 	end)
 	requestBusy = false
 	send.Text = "↑"
 	if not ok then
-		addMessage("Could not reach Syntra AI Backend. Check HTTP request permissions and the SYNTRA_BACKEND_TOKEN secret configuration.", false)
+		addMessage("Could not reach Syntra AI. Check that HTTP requests are enabled and that the Syntra backend is online.", false)
 		return
 	end
 	local decodedOk, data = pcall(function()
 		return HttpService:JSONDecode(result.Body)
 	end)
-	if not result.Success or not decodedOk or type(data) ~= "table" or type(data.reply) ~= "string" then
-		local message = decodedOk and type(data) == "table" and data.error or "The backend returned an invalid response."
+	local reply = decodedOk and type(data) == "table" and (data.reply or data.response or data.output or data.text)
+	if not result.Success or type(reply) ~= "string" then
+		local message = decodedOk and type(data) == "table" and data.error or "Syntra returned an unexpected response. Its /chat API must return a JSON reply field."
 		addMessage(tostring(message), false)
 		return
 	end
 	table.insert(conversation, {role = "user", content = value})
-	table.insert(conversation, {role = "assistant", content = data.reply})
+	table.insert(conversation, {role = "assistant", content = reply})
 	while #conversation > 8 do
 		table.remove(conversation, 1)
 	end
-	addMessage(data.reply, false)
+	addMessage(reply, false)
 end
 
 local function addSuggestion(caption, prompt)
