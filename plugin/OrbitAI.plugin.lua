@@ -1,12 +1,13 @@
 -- ORBIT AI | Roblox Studio Plugin
--- Immersive UI milestone. AI/backend integration is intentionally not included yet.
+-- Connected to the deployed Syntra AI Backend.
 
 local TweenService = game:GetService("TweenService")
 local Selection = game:GetService("Selection")
 local HttpService = game:GetService("HttpService")
 
--- Set this to the HTTPS origin of your deployed ORBIT backend.
-local ORBIT_BACKEND_URL = "https://YOUR-ORBIT-BACKEND.example"
+-- Syntra AI Backend deployment.
+local ORBIT_BACKEND_URL = "https://syntra-ai-backend.onrender.com"
+local SYNTRA_TOKEN_SECRET = "SYNTRA_BACKEND_TOKEN"
 
 local toolbar = plugin:CreateToolbar("ORBIT AI")
 local openButton = toolbar:CreateButton("OpenOrbitAI", "Open ORBIT AI", "")
@@ -676,8 +677,8 @@ local function sendMessage()
 	if requestBusy or string.match(value, "^%s*$") then
 		return
 	end
-	if string.find(ORBIT_BACKEND_URL, "YOUR%-ORBIT%-BACKEND") then
-		addMessage("ORBIT is not connected yet. Deploy the backend, then set ORBIT_BACKEND_URL near the top of this plugin file.", false)
+	if not ORBIT_BACKEND_URL or ORBIT_BACKEND_URL == "" then
+		addMessage("ORBIT backend URL is not configured.", false)
 		return
 	end
 	if welcome.Visible then
@@ -690,21 +691,24 @@ local function sendMessage()
 	requestBusy = true
 	send.Text = "…"
 	local payload = {
+		userId = tostring(game.CreatorId),
 		message = value,
-		history = conversation,
 	}
 	local ok, result = pcall(function()
 		return HttpService:RequestAsync({
 			Url = ORBIT_BACKEND_URL .. "/chat",
 			Method = "POST",
-			Headers = {["Content-Type"] = "application/json"},
+			Headers = {
+				["Content-Type"] = "application/json",
+				["x-syntra-token"] = HttpService:GetSecret(SYNTRA_TOKEN_SECRET),
+			}
 			Body = HttpService:JSONEncode(payload),
 		})
 	end)
 	requestBusy = false
 	send.Text = "↑"
 	if not ok then
-		addMessage("Couldn't reach the ORBIT backend. Check the HTTPS URL and allow HTTP requests in Rustudio.", false)
+		addMessage("Could not reach Syntra AI Backend. Check HTTP request permissions and the SYNTRA_BACKEND_TOKEN secret configuration.", false)
 		return
 	end
 	local decodedOk, data = pcall(function()
