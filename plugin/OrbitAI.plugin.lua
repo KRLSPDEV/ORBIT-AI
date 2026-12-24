@@ -359,6 +359,15 @@ send.AnchorPoint = Vector2.new(1, 1)
 send.TextSize = 11
 send.Font = Enum.Font.GothamBold
 
+-- Keep the message composer above the scrolling message area in Rustudio.
+composerShell.Visible = true
+composerShell.ZIndex = 20
+for _, child in ipairs(composerShell:GetChildren()) do
+	if child:IsA("GuiObject") then
+		child.ZIndex = 21
+	end
+end
+
 -- Reflow the entire plugin for narrow Android screens.
 local function applyResponsiveLayout()
 	local width = root.AbsoluteSize.X
