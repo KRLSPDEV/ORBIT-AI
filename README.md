@@ -2,29 +2,39 @@
 
 **An Android-first AI coding assistant plugin for Rustudio.**
 
-ORBIT AI provides a touch-friendly Luau assistant UI and a separate Node.js backend that securely calls the OpenAI API. The OpenAI API key stays on the backend and must never be placed in the plugin.
+ORBIT AI provides a touch-friendly chat interface for Roblox Studio and Luau coding. It is configured to use the separately deployed **Syntra AI** service.
 
 ## Features
-- Mobile-responsive chat UI
-- OpenAI-powered Luau explanations, code generation, and debugging
-- Optional selected-instance context
-- Short conversation context
-- Backend request validation, per-IP rate limiting, and bounded input
-- Health endpoint for deployment checks
+- Responsive chat UI for narrow/mobile and desktop layouts
+- Luau explanations, code generation, and debugging prompts
+- Selected Studio instance names sent as optional context
+- Recent conversation history sent with each request
+- Copyable assistant responses
+- Backend URL configured in the plugin source
 
-## Backend deployment
-1. Deploy the `backend` folder to a Node.js 20+ host with HTTPS.
-2. Set the service root/working directory to `backend` (or deploy the repository and set the start command to `cd backend && npm start`).
-3. Add `OPENAI_API_KEY` as a private environment variable in the host dashboard. Optionally set `OPENAI_MODEL` (default: `gpt-4o-mini`).
-4. Start with `npm start`.
-5. Check `https://YOUR-HOST/health`. It should report `status: ok` and `configured: true`.
+## Syntra AI connection
 
-Never commit a real API key or `.env` file. API usage may incur charges under the OpenAI account.
+The plugin currently sends requests to:
 
-## Connect the plugin
-Open `plugin/OrbitAI.plugin.lua` and replace `https://YOUR-ORBIT-BACKEND.example` with your deployed HTTPS backend origin. Load the plugin in Rustudio and allow HTTP requests if prompted. The plugin talks only to your backend; the OpenAI key is not shipped to the client.
+`https://syntra-ai-backend.onrender.com/chat`
 
-**Important:** A public client plugin cannot keep a shared gateway token secret. The backend therefore uses strict input bounds and basic per-IP throttling. For a public production release, add authenticated user accounts or a per-user pairing system and stronger abuse controls before broadly sharing the endpoint.
+It sends a JSON POST body with:
+- `message`: the user's prompt
+- `history`: recent `{ role, content }` messages
+- `selection`: selected Studio instance paths, when available
 
-## Current status
-The plugin UI and backend source are committed. Live AI requires a deployed backend, a valid OpenAI API key stored in the host's secret settings, and the backend URL configured in the plugin. No live service is bundled with this repository.
+For the plugin to display a response, Syntra's `POST /chat` route must accept that JSON and return JSON containing a text field named `reply`, `response`, `output`, or `text`.
+
+The known `GET /health` response confirms that the Render service is running, but it does not by itself verify that `POST /chat` exists or uses this request format. Test chat from the plugin to verify the integration.
+
+**Security:** Do not put provider API keys or shared secret tokens in the client plugin. Keep provider credentials in the backend's private environment settings. The selected instance context is sent to the configured backend when the user sends a message.
+
+## Repository backend
+
+The `backend/` folder contains an optional standalone OpenAI-backed ORBIT service. It is separate from the deployed Syntra AI service and is not the endpoint currently configured in the plugin.
+
+To deploy that optional service, deploy the `backend` directory to a Node.js 20+ host, set `OPENAI_API_KEY` as a private environment variable, and use `npm start`. Its health endpoint is `/health`.
+
+## Load the plugin
+
+Open `plugin/OrbitAI.plugin.lua` in your Rustudio plugin workflow, enable HTTP requests if prompted, and test a short message. Live chat requires Syntra AI's `POST /chat` endpoint to match the request/response contract above.
