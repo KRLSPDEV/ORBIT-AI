@@ -18,6 +18,7 @@ local widgetInfo = DockWidgetPluginGuiInfo.new(
 )
 local widget = plugin:CreateDockWidgetPluginGui("ORBIT_AI_Main", widgetInfo)
 widget.Title = "ORBIT AI"
+widget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
 local C = {
 	bg = Color3.fromRGB(15, 16, 21),
@@ -311,7 +312,7 @@ local composerShell = make("Frame", {
 	Name = "ComposerShell",
 	AnchorPoint = Vector2.new(0, 1),
 	Position = UDim2.new(0, 16, 1, -15),
-	Size = UDim2.new(1, -32, 0, 96),
+	Size = UDim2.new(1, -32, 0, 124),
 	BackgroundColor3 = C.panel,
 	BorderSizePixel = 0,
 }, main)
@@ -350,7 +351,7 @@ attachSelection.TextSize = 9
 stroke(attachSelection, C.line)
 
 local composerNote = label(composerShell, "Review generated code before using it.", 8, C.subtle)
-composerNote.Position = UDim2.fromOffset(130, 68)
+composerNote.Position = UDim2.fromOffset(130, 90)
 composerNote.Size = UDim2.new(1, -185, 0, 15)
 
 local send = button(composerShell, "Send", UDim2.fromOffset(72, 34), UDim2.new(1, -12, 1, -10), C.purple2)
@@ -361,12 +362,19 @@ send.Font = Enum.Font.GothamBold
 
 -- Keep the message composer above the scrolling message area in Rustudio.
 composerShell.Visible = true
-composerShell.ZIndex = 20
-for _, child in ipairs(composerShell:GetChildren()) do
+composerShell.ZIndex = 50
+for _, child in ipairs(composerShell:GetDescendants()) do
 	if child:IsA("GuiObject") then
-		child.ZIndex = 21
+		child.ZIndex = 51
 	end
 end
+input.ZIndex = 52
+attachSelection.ZIndex = 52
+send.ZIndex = 53
+composerShell.Active = true
+input.Active = true
+input.TextEditable = true
+send.Active = true
 
 -- Reflow the entire plugin for narrow Android screens.
 local function applyResponsiveLayout()
@@ -385,28 +393,28 @@ local function applyResponsiveLayout()
 	messagesPadding.PaddingRight = UDim.new(0, compact and 12 or 22)
 	messagesPadding.PaddingTop = UDim.new(0, compact and 14 or 22)
 	messagesPadding.PaddingBottom = UDim.new(0, 16)
-	messages.Size = UDim2.new(1, 0, 1, compact and -187 or -171)
+	messages.Size = UDim2.new(1, 0, 1, compact and -205 or -183)
 
 	composerShell.Position = UDim2.new(0, compact and 10 or 16, 1, -12)
-	composerShell.Size = UDim2.new(1, compact and -20 or -32, 0, compact and 112 or 96)
+	composerShell.Size = UDim2.new(1, compact and -20 or -32, 0, compact and 132 or 124)
 	input.Position = UDim2.fromOffset(14, 10)
-	input.Size = UDim2.new(1, -28, 0, 46)
+	input.Size = UDim2.new(1, -28, 0, compact and 56 or 52)
 	input.TextSize = compact and 14 or 12
 
-	attachSelection.Position = UDim2.fromOffset(12, compact and 66 or 63)
-	attachSelection.Size = UDim2.fromOffset(compact and 116 or 108, compact and 34 or 25)
+	attachSelection.Position = UDim2.fromOffset(12, compact and 83 or 82)
+	attachSelection.Size = UDim2.fromOffset(compact and 116 or 108, 32)
 	attachSelection.TextSize = compact and 10 or 9
 	composerNote.Visible = not compact
 	composerNote.Position = UDim2.fromOffset(130, 68)
 
 	if compact then
-		send.Size = UDim2.fromOffset(72, 36)
-		send.Position = UDim2.new(1, -12, 1, -10)
+		send.Size = UDim2.fromOffset(78, 36)
+		send.Position = UDim2.new(1, -12, 1, -12)
 		send.TextSize = 12
 	else
-		send.Size = UDim2.fromOffset(72, 34)
-		send.Position = UDim2.new(1, -12, 1, -10)
-		send.TextSize = 11
+		send.Size = UDim2.fromOffset(78, 36)
+		send.Position = UDim2.new(1, -12, 1, -12)
+		send.TextSize = 12
 	end
 end
 
@@ -590,7 +598,7 @@ local function sendMessage()
 		})
 	end)
 	requestBusy = false
-	send.Text = "↑"
+	send.Text = "Send"
 	if not ok then
 		addMessage("Could not reach Syntra AI. Check that HTTP requests are enabled and that the Syntra backend is online.", false)
 		return
@@ -629,7 +637,7 @@ addSuggestion("Debug an error", "Help me debug this Roblox Studio error.")
 addSuggestion("Design a game interface", "Help me design an immersive Roblox game interface.")
 addSuggestion("Explain my code", "Explain this Luau code clearly, step by step.")
 
-attachSelection.MouseButton1Click:Connect(function()
+attachSelection.Activated:Connect(function()
 	local selected = Selection:Get()
 	if #selected == 0 then
 		input.Text = input.Text .. (input.Text == "" and "" or "\n") .. "No instances are currently selected."
@@ -648,14 +656,14 @@ attachSelection.MouseButton1Click:Connect(function()
 	input:CaptureFocus()
 end)
 
-send.MouseButton1Click:Connect(sendMessage)
+send.Activated:Connect(sendMessage)
 input.FocusLost:Connect(function(enterPressed)
 	if enterPressed then
 		sendMessage()
 	end
 end)
-newChat.MouseButton1Click:Connect(clearConversation)
-compactNewChat.MouseButton1Click:Connect(clearConversation)
+newChat.Activated:Connect(clearConversation)
+compactNewChat.Activated:Connect(clearConversation)
 openButton.Click:Connect(function()
 	widget.Enabled = not widget.Enabled
 end)
