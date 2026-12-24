@@ -3,6 +3,10 @@
 
 local TweenService = game:GetService("TweenService")
 local Selection = game:GetService("Selection")
+local HttpService = game:GetService("HttpService")
+
+-- Set this to the HTTPS origin of your deployed ORBIT backend.
+local ORBIT_BACKEND_URL = "https://YOUR-ORBIT-BACKEND.example"
 
 local toolbar = plugin:CreateToolbar("ORBIT AI")
 local openButton = toolbar:CreateButton("OpenOrbitAI", "Open ORBIT AI", "")
@@ -531,6 +535,8 @@ applyResponsiveLayout()
 
 local messageCount = 0
 local historyCount = 0
+local conversation = {}
+local requestBusy = false
 
 local function scrollBottom()
 	task.defer(function()
@@ -659,6 +665,7 @@ local function clearConversation()
 		end
 	end
 	messageCount = 0
+	conversation = {}
 	welcome.Visible = true
 	title.Text = "New conversation"
 	input.Text = ""
@@ -666,7 +673,11 @@ end
 
 local function sendMessage()
 	local value = input.Text
-	if string.match(value, "^%s*$") then
+	if requestBusy or string.match(value, "^%s*$") then
+		return
+	end
+	if string.find(ORBIT_BACKEND_URL, "YOUR%-ORBIT%-BACKEND") then
+		addMessage("ORBIT is not connected yet. Deploy the backend, then set ORBIT_BACKEND_URL near the top of this plugin file.", false)
 		return
 	end
 	if welcome.Visible then
@@ -676,7 +687,40 @@ local function sendMessage()
 	end
 	addMessage(value, true)
 	input.Text = ""
-	addMessage("This is the ORBIT interface preview. The chat UI is ready for the next milestone: connecting the secure AI backend.", false)
+	requestBusy = true
+	send.Text = "…"
+	local payload = {
+		message = value,
+		history = conversation,
+	}
+	local ok, result = pcall(function()
+		return HttpService:RequestAsync({
+			Url = ORBIT_BACKEND_URL .. "/chat",
+			Method = "POST",
+			Headers = {["Content-Type"] = "application/json"},
+			Body = HttpService:JSONEncode(payload),
+		})
+	end)
+	requestBusy = false
+	send.Text = "↑"
+	if not ok then
+		addMessage("Couldn't reach the ORBIT backend. Check the HTTPS URL and allow HTTP requests in Rustudio.", false)
+		return
+	end
+	local decodedOk, data = pcall(function()
+		return HttpService:JSONDecode(result.Body)
+	end)
+	if not result.Success or not decodedOk or type(data) ~= "table" or type(data.reply) ~= "string" then
+		local message = decodedOk and type(data) == "table" and data.error or "The backend returned an invalid response."
+		addMessage(tostring(message), false)
+		return
+	end
+	table.insert(conversation, {role = "user", content = value})
+	table.insert(conversation, {role = "assistant", content = data.reply})
+	while #conversation > 8 do
+		table.remove(conversation, 1)
+	end
+	addMessage(data.reply, false)
 end
 
 local function addSuggestion(caption, prompt)
