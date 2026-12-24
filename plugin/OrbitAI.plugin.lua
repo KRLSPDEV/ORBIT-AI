@@ -192,7 +192,7 @@ corner(avatar, 9)
 local avatarText = label(avatar, "O", 14, C.purple, Enum.Font.GothamBold)
 avatarText.Size = UDim2.fromScale(1, 1)
 avatarText.TextXAlignment = Enum.TextXAlignment.Center
-local profileName = label(sidebarFooter, "ORBIT workspace", 10, C.text, Enum.Font.GothamMedium)
+local profileName = label(sidebarFooter, "ORBIT AI", 10, C.text, Enum.Font.GothamMedium)
 profileName.Position = UDim2.fromOffset(46, 7)
 profileName.Size = UDim2.new(1, -54, 0, 16)
 local profileStatus = label(sidebarFooter, "AI chat assistant", 8, C.subtle)
@@ -214,9 +214,10 @@ local topbar = make("Frame", {
 	BorderSizePixel = 0,
 }, main)
 
-local title = label(topbar, "ORBIT AI CHAT", 13, C.text, Enum.Font.GothamSemibold)
+local title = label(topbar, "ORBIT AI CHAT", 12, C.text, Enum.Font.GothamSemibold)
+title.TextWrapped = false
 title.Position = UDim2.fromOffset(16, 0)
-title.Size = UDim2.new(1, -155, 1, 0)
+title.Size = UDim2.new(1, -92, 1, 0)
 
 local compactNewChat = button(topbar, "+ New", UDim2.fromOffset(76, 38), UDim2.new(1, -90, 0.5, -19), C.panel2)
 compactNewChat.Name = "CompactNewChat"
@@ -367,8 +368,8 @@ local function applyResponsiveLayout()
 	main.Position = UDim2.new(0, compact and 0 or 174, 0, 0)
 	main.Size = UDim2.new(1, compact and 0 or -174, 1, 0)
 
-	title.Position = UDim2.fromOffset(compact and 14 or 20, 0)
-	title.Size = UDim2.new(1, compact and -190 or -155, 1, 0)
+	title.Position = UDim2.fromOffset(compact and 14 or 16, 0)
+	title.Size = UDim2.new(1, compact and -105 or -92, 1, 0)
 	compactNewChat.Visible = compact
 
 	messagesPadding.PaddingLeft = UDim.new(0, compact and 12 or 22)
