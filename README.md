@@ -2,34 +2,29 @@
 
 **An Android-first AI coding assistant plugin for Rustudio.**
 
-ORBIT AI is designed to run inside [Rustudio](https://github.com/rustudio-org/rustudio) on Android. It is not a standalone Android app, website, or desktop-only Roblox Studio plugin.
+ORBIT AI provides a touch-friendly Luau assistant UI and a separate Node.js backend that securely calls the OpenAI API. The OpenAI API key stays on the backend and must never be placed in the plugin.
 
-## Target platform
+## Features
+- Mobile-responsive chat UI
+- OpenAI-powered Luau explanations, code generation, and debugging
+- Optional selected-instance context
+- Short conversation context
+- Backend request validation, per-IP rate limiting, and bounded input
+- Health endpoint for deployment checks
 
-- Android phones and tablets running Rustudio.
-- Touch-friendly controls and compact layouts.
-- Luau scripting help, code explanations, and debugging.
-- Conversation UI with selectable code/message text.
-- Uses the current Rustudio project and selection as context when supported.
+## Backend deployment
+1. Deploy the `backend` folder to a Node.js 20+ host with HTTPS.
+2. Set the service root/working directory to `backend` (or deploy the repository and set the start command to `cd backend && npm start`).
+3. Add `OPENAI_API_KEY` as a private environment variable in the host dashboard. Optionally set `OPENAI_MODEL` (default: `gpt-4o-mini`).
+4. Start with `npm start`.
+5. Check `https://YOUR-HOST/health`. It should report `status: ok` and `configured: true`.
+
+Never commit a real API key or `.env` file. API usage may incur charges under the OpenAI account.
+
+## Connect the plugin
+Open `plugin/OrbitAI.plugin.lua` and replace `https://YOUR-ORBIT-BACKEND.example` with your deployed HTTPS backend origin. Load the plugin in Rustudio and allow HTTP requests if prompted. The plugin talks only to your backend; the OpenAI key is not shipped to the client.
+
+**Important:** A public client plugin cannot keep a shared gateway token secret. The backend therefore uses strict input bounds and basic per-IP throttling. For a public production release, add authenticated user accounts or a per-user pairing system and stronger abuse controls before broadly sharing the endpoint.
 
 ## Current status
-
-The repository currently contains the ORBIT AI plugin interface preview. The chat UI, responsive mobile layout, selection context control, conversation reset, and message selection controls are in place.
-
-**AI responses and backend connection are not implemented yet.** The preview currently displays a placeholder response. The next milestone is connecting a secure backend.
-
-## Install in Rustudio
-
-1. Open the ORBIT AI repository and download `plugin/OrbitAI.plugin.lua`.
-2. In Rustudio, use its plugin/addon workflow to load the Lua plugin file.
-3. Open **ORBIT AI** from the plugin toolbar/menu.
-
-Rustudio's plugin loading workflow may vary between builds. This project targets Rustudio's Android environment.
-
-## Project structure
-
-- `plugin/OrbitAI.plugin.lua` — ORBIT AI plugin UI and interactions.
-
-## Important
-
-ORBIT AI is an independent community project and is not affiliated with Roblox or the Rustudio developers.
+The plugin UI and backend source are committed. Live AI requires a deployed backend, a valid OpenAI API key stored in the host's secret settings, and the backend URL configured in the plugin. No live service is bundled with this repository.
