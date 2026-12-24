@@ -195,7 +195,7 @@ avatarText.TextXAlignment = Enum.TextXAlignment.Center
 local profileName = label(sidebarFooter, "ORBIT workspace", 10, C.text, Enum.Font.GothamMedium)
 profileName.Position = UDim2.fromOffset(46, 7)
 profileName.Size = UDim2.new(1, -54, 0, 16)
-local profileStatus = label(sidebarFooter, "Syntra AI • chat connection", 8, C.subtle)
+local profileStatus = label(sidebarFooter, "AI chat assistant", 8, C.subtle)
 profileStatus.Position = UDim2.fromOffset(46, 23)
 profileStatus.Size = UDim2.new(1, -54, 0, 13)
 
@@ -262,85 +262,10 @@ local statusDot = make("Frame", {
 	BorderSizePixel = 0,
 }, statusPill)
 corner(statusDot, 5)
-local statusText = label(statusPill, "SYNTRA LINK", 8, C.muted, Enum.Font.GothamBold)
+local statusText = label(statusPill, "CHAT", 8, C.muted, Enum.Font.GothamBold)
 statusText.Position = UDim2.fromOffset(23, 0)
 statusText.Size = UDim2.new(1, -27, 1, 0)
 
-
-local compactConnect = button(topbar, "LINK", UDim2.fromOffset(66, 34), UDim2.new(1, -164, 0.5, -17), C.purple2)
-compactConnect.Name = "OrbitLink"
-compactConnect.TextSize = 10
-compactConnect.Font = Enum.Font.GothamBold
-
-local linkOverlay = make("Frame", {
-	Name = "OrbitLinkPanel",
-	Visible = false,
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.new(1, -28, 0, 350),
-	BackgroundColor3 = C.panel,
-	BorderSizePixel = 0,
-	ZIndex = 20,
-}, root)
-corner(linkOverlay, 16)
-stroke(linkOverlay, C.line)
-local linkTitle = label(linkOverlay, "ORBIT LINK", 17, C.text, Enum.Font.GothamBold)
-linkTitle.Position = UDim2.fromOffset(18, 14)
-linkTitle.Size = UDim2.new(1, -75, 0, 28)
-linkTitle.ZIndex = 21
-local linkClose = button(linkOverlay, "×", UDim2.fromOffset(32, 30), UDim2.new(1, -45, 0, 12), C.panel2)
-linkClose.ZIndex = 21
-linkClose.TextSize = 18
-local linkSubtitle = label(linkOverlay, "Connect your ORBIT Android app to this Rustudio session.", 10, C.muted)
-linkSubtitle.Position = UDim2.fromOffset(18, 45)
-linkSubtitle.Size = UDim2.new(1, -36, 0, 32)
-linkSubtitle.ZIndex = 21
-
-local previewCode = label(linkOverlay, "------", 31, C.purple, Enum.Font.GothamBold)
-previewCode.Position = UDim2.fromOffset(18, 93)
-previewCode.Size = UDim2.new(1, -36, 0, 48)
-previewCode.TextXAlignment = Enum.TextXAlignment.Center
-previewCode.ZIndex = 21
-local codeCaption = label(linkOverlay, "DEMO PAIRING CODE", 9, C.subtle, Enum.Font.GothamBold)
-codeCaption.Position = UDim2.fromOffset(18, 139)
-codeCaption.Size = UDim2.new(1, -36, 0, 18)
-codeCaption.TextXAlignment = Enum.TextXAlignment.Center
-codeCaption.ZIndex = 21
-
-local qrPlaceholder = make("Frame", {
-	Position = UDim2.new(0.5, -38, 0, 166),
-	Size = UDim2.fromOffset(76, 76),
-	BackgroundColor3 = C.panel2,
-	BorderSizePixel = 0,
-	ZIndex = 21,
-}, linkOverlay)
-corner(qrPlaceholder, 9)
-local qrText = label(qrPlaceholder, "QR\nPENDING", 10, C.muted, Enum.Font.GothamBold)
-qrText.Size = UDim2.fromScale(1, 1)
-qrText.TextXAlignment = Enum.TextXAlignment.Center
-qrText.ZIndex = 22
-
-local linkStatus = label(linkOverlay, "Preview only • secure pairing service not connected yet.", 9, C.muted)
-linkStatus.Position = UDim2.fromOffset(15, 250)
-linkStatus.Size = UDim2.new(1, -30, 0, 28)
-linkStatus.TextXAlignment = Enum.TextXAlignment.Center
-linkStatus.ZIndex = 21
-local refreshCode = button(linkOverlay, "Generate demo code", UDim2.new(1, -36, 0, 38), UDim2.fromOffset(18, 292), C.purple2)
-refreshCode.ZIndex = 21
-local function generatePreviewCode()
-	previewCode.Text = string.format("%06d", math.random(100000, 999999))
-end
-generatePreviewCode()
-linkClose.MouseButton1Click:Connect(function()
-	linkOverlay.Visible = false
-end)
-refreshCode.MouseButton1Click:Connect(generatePreviewCode)
-compactConnect.MouseButton1Click:Connect(function()
-	linkOverlay.Visible = not linkOverlay.Visible
-	if linkOverlay.Visible then
-		generatePreviewCode()
-	end
-end)
 
 local compactNewChat = button(topbar, "+ New", UDim2.fromOffset(76, 38), UDim2.new(1, -90, 0.5, -19), C.panel2)
 compactNewChat.Name = "CompactNewChat"
@@ -496,10 +421,7 @@ local function applyResponsiveLayout()
 	contextPill.Visible = not compact
 	statusPill.Visible = not compact
 	compactNewChat.Visible = compact
-	compactConnect.Visible = true
-	compactConnect.Position = UDim2.new(1, compact and -164 or -130, 0.5, -17)
 	contextPill.Position = UDim2.new(1, compact and -130 or -250, 0.5, 0)
-	linkOverlay.Size = UDim2.new(1, -28, 0, 350)
 
 	messagesPadding.PaddingLeft = UDim.new(0, compact and 12 or 22)
 	messagesPadding.PaddingRight = UDim.new(0, compact and 12 or 22)
